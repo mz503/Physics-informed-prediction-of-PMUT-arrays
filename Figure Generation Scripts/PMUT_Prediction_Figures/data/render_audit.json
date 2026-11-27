@@ -1,0 +1,563 @@
+{
+  "source_sha256": "626fa33de764cede46a00f384c63c98dd80f5180f89a9a1677f343f49c23d7a8",
+  "prediction_arrays_unchanged": true,
+  "max_full_MAE_rounding_difference_V": 0.0,
+  "path_simplification": false,
+  "figures": [
+    {
+      "file": "figures/Fig_05_Overall_Prediction_Performance",
+      "kind": "assembled figure",
+      "canvas_inches": [
+        16.8,
+        10.8
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        5040,
+        3240
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "figures/Fig_06_Sparse_Data_and_First_Transition",
+      "kind": "assembled figure",
+      "canvas_inches": [
+        16.8,
+        11.8
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        5040,
+        3540
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "figures/Fig_07_Within_Regime_Prediction",
+      "kind": "assembled figure",
+      "canvas_inches": [
+        16.8,
+        12.8
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        5040,
+        3840
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "figures/Fig_08_Second_Regime_Transition",
+      "kind": "assembled figure",
+      "canvas_inches": [
+        16.8,
+        12.4
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        5040,
+        3720
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "figures/Fig_09_Saturation_and_Persistence_Baseline",
+      "kind": "assembled figure",
+      "canvas_inches": [
+        22.4,
+        12.8
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        6720,
+        3840
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_05a_Overall_Prediction_Performance",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_05b_Overall_Prediction_Performance",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_05c_Overall_Prediction_Performance",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_05d_Overall_Prediction_Performance",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_06a_Sparse_Data_and_First_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_06b_Sparse_Data_and_First_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_06c_Sparse_Data_and_First_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_06d_Sparse_Data_and_First_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_07a_Within_Regime_Prediction",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_07b_Within_Regime_Prediction",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_07c_Within_Regime_Prediction",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_07d_Within_Regime_Prediction",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_08a_Second_Regime_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_08b_Second_Regime_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_08c_Second_Regime_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_08d_Second_Regime_Transition",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09a_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09b_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09c_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09d_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09e_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "single_panels/Fig_09f_Saturation_and_Persistence_Baseline",
+      "kind": "single panel",
+      "canvas_inches": [
+        11.2,
+        6.7
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2010
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_05_Pair_Full_spectrum",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_05_Pair_Stored_ROI",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_06_Pair_N2_Formulations",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_06_Pair_N3_Formulations",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_07_Pair_Full_spectrum",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_07_Pair_Resonance_zoom",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_08_Pair_Full_spectrum_and_residual",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_09_Pair_Full_spectrum",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_09_Pair_Resonance_zoom",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    },
+    {
+      "file": "paired_panels/Fig_09_Pair_Residual",
+      "kind": "two equal-height panels",
+      "canvas_inches": [
+        11.2,
+        8.2
+      ],
+      "raster_dpi": 300,
+      "raster_pixels": [
+        3360,
+        2460
+      ],
+      "text_inside_canvas": true,
+      "style_checks": "passed"
+    }
+  ]
+}

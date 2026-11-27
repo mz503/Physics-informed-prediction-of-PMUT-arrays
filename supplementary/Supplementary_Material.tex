@@ -1,0 +1,320 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thesection}{S\arabic{section}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!6},
+  rulecolor=\color{gray!35},
+  columns=fullflexible
+}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE \textbf{Supplementary Material}}\\[0.6em]
+  {\large M. Zaid$^{1*\dagger}$, Y. Allam$^{2\dagger}$, and A. Seshia$^{1}$}\\[0.4em]
+  {\small $^1$Department of Engineering, University of Cambridge, United Kingdom\\
+  $^2$Communications and Information Engineering, University of Science and Technology at Zewail City, Egypt\\
+  $^*$Correspondence: \texttt{mz503@cam.ac.uk} \quad $^\dagger$Equal contribution}\\[0.8em]
+  \textit{Physics-Informed Prediction of Frequency Responses in a Dual-Electrode PMUT Array.}\\[0.3em]
+  {\small Model hyperparameters, hybrid model metric comparison (Figure~S1 / Fig.~10), additional regime-aware benchmarks, direct-fit and neural-learned physical parameter trajectories, and dataset/code reproducibility details.}
+\end{center}
+
+\vspace{0.5em}
+\hrule
+\vspace{1em}
+
+% ==============================================================================
+\section{Model Hyperparameters and Training Protocols}
+\label{sec:hyperparams}
+% ==============================================================================
+
+All predictive surrogate models and direct physical fitting routines were implemented in Python~3.12 using \texttt{scikit-learn} (data-driven baselines and residual random forests) and \texttt{PyTorch} (physics-informed neural networks and direct physical optimizers). Across all progressive and regime-aware experiments, held-out target configurations ($N_{\text{target}} \notin \mathcal{S}_{\text{train}}$) were strictly excluded from both model fitting and feature/target normalization.
+
+\subsection{Data-Driven Baseline Models}
+Three conventional machine learning families---Random Forest (RF), Gradient Boosting (GB), and Multi-Layer Perceptron (MLP)---were evaluated under three input--output formulations:
+\begin{itemize}
+  \item \textbf{Pointwise:} Maps scalar pairs $(N_{\text{PMUT}}, f_i) \in \mathbb{R}^2$ to scalar amplitude $\hat{A}(N, f_i) \in \mathbb{R}$, yielding $1{,}000 \times |\mathcal{S}_{\text{train}}|$ training samples per experiment.
+  \item \textbf{Vector (Multi-Output):} Maps scalar array size $N_{\text{PMUT}} \in \mathbb{R}$ directly to the full $1{,}000$-point spectrum $\hat{\mathbf{y}}_N \in \mathbb{R}^{1000}$, yielding $|\mathcal{S}_{\text{train}}|$ training rows.
+  \item \textbf{FWHM-Window:} Restricts Pointwise training and evaluation to each device's baseline-corrected Full Width at Half Maximum (FWHM) resonance band $[f_{\text{lo}}, f_{\text{hi}}]$.
+\end{itemize}
+
+For RF, GB, and MLP, the target amplitude \texttt{Amplitude\_R\_mean} is standardized per experiment via a \texttt{StandardScaler} fitted exclusively on the training configurations $\mathcal{S}_{\text{train}}$. Predictions are inverse-transformed to physical voltage units (V) prior to metric computation. For MLP models, input features are additionally standardized using a training-only feature \texttt{StandardScaler}; RF and GB receive unstandardized inputs. Table~\ref{tab:dd_hyperparams} summarizes all data-driven hyperparameters.
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparameters and scaling configurations for data-driven baseline models (\texttt{src/Helpers/model\_utils.py}). All unspecified \texttt{scikit-learn} parameters retain library defaults.}
+  \label{tab:dd_hyperparams}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    \textbf{Model} & \textbf{Formulation} & \textbf{Key Hyperparameters} & \textbf{Feature Scaling} & \textbf{Target Scaling} & \textbf{Seed} \\
+    \midrule
+    RF & Pointwise & \texttt{n\_estimators=100}, \texttt{criterion='squared\_error'}, & None & Training-only & 42 \\
+       &           & \texttt{max\_depth=None}, \texttt{min\_samples\_split=2} & & \texttt{StandardScaler} & \\
+    RF & Vector    & \texttt{n\_estimators=200} (native multi-output), & None & Training-only & 42 \\
+       &           & \texttt{max\_depth=None}, \texttt{min\_samples\_leaf=1} & & \texttt{StandardScaler} & \\
+    RF & FWHM-Window & Identical to Pointwise RF (in-band rows only) & None & Training-only & 42 \\
+    \midrule
+    GB & Pointwise & \texttt{n\_estimators=100}, \texttt{learning\_rate=0.1}, & None & Training-only & 42 \\
+       &           & \texttt{max\_depth=3}, \texttt{loss='squared\_error'} & & \texttt{StandardScaler} & \\
+    GB & Vector    & \texttt{MultiOutputRegressor} wrapping 1,000 & None & Training-only & 42 \\
+       &           & independent GBs (\texttt{n\_estimators=30}, \texttt{max\_depth=3}) & & \texttt{StandardScaler} & \\
+    GB & FWHM-Window & Identical to Pointwise GB (in-band rows only) & None & Training-only & 42 \\
+    \midrule
+    MLP & Pointwise & \texttt{hidden\_layer\_sizes=(128, 64)}, ReLU, Adam, & Training-only & Training-only & 42 \\
+        &           & \texttt{max\_iter=1000}, \texttt{early\_stopping=True}, & \texttt{StandardScaler} & \texttt{StandardScaler} & \\
+        &           & \texttt{n\_iter\_no\_change=20} & & & \\
+    MLP & Vector    & \texttt{hidden\_layer\_sizes=(128, 64)}, ReLU, Adam, & Training-only & Training-only & 42 \\
+        &           & \texttt{max\_iter=2000}, \texttt{early\_stopping=False} & \texttt{StandardScaler} & \texttt{StandardScaler} & \\
+    MLP & FWHM-Window & Identical to Pointwise MLP (in-band rows only) & Training-only & Training-only & 42 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Physics-Based, Physics-Informed, and Hybrid Models}
+Unlike the data-driven baselines, the physics-informed neural networks (Single-Mode PINN, MDOF-PINN, and PINN-Informed-Loss) train directly on unscaled physical amplitudes (V), taking normalized array size $N_{\text{scaled}} = N / 16$ as input to predict continuous mechanical/modal parameters that are evaluated through analytical transfer functions. The hybrid RF-MDOF-PINN ensemble operates in two sequential stages: Stage~1 fits an MDOF-PINN backbone in physical voltage units, and Stage~2 trains a Random Forest regressor on the training-set residuals $r(f_i, N) = A_{\text{exp}}(f_i, N) - \hat{A}_{\text{MDOF-PINN}}(f_i, N)$.
+
+Direct physical fitting models---Multi-Mode Mechanical Superposition (MDOF) and Multi-Branch Butterworth--Van Dyke (BVD) equivalent circuit---are fitted independently to each measured spectrum $N \in \{1,\dots,16\}$ in double precision (\texttt{torch.float64}) as in-sample physical reference benchmarks. Table~\ref{tab:phys_hyperparams} lists the complete architectural, optimization, constraint, and loss-function hyperparameters for all physics-based and hybrid models.
+
+\begin{table}[H]
+  \centering
+  \caption{Hyperparameters, parameter bounds, loss functions, and optimization settings for physics-informed, hybrid, and direct-fit models (\texttt{src/Helpers/pinn\_model.py}, \texttt{mdof\_pinn\_model.py}, \texttt{pinn\_informed\_loss\_model.py}, \texttt{rf\_mdof\_pinn\_ensemble.py}, \texttt{mdof\_model.py}, \texttt{bvd\_model.py}).}
+  \label{tab:phys_hyperparams}
+  \footnotesize
+  \begin{tabular}{@{}p{2.4cm}p{3.0cm}p{3.6cm}p{3.4cm}p{2.8cm}@{}}
+    \toprule
+    \textbf{Model} & \textbf{Architecture / Precision} & \textbf{Physical Parameterization \& Bounds} & \textbf{Loss Function} & \textbf{Optimizer \& Schedule} \\
+    \midrule
+    Single-Mode PINN & MLP: $1 \to 32 \to 32 \to 5$, SiLU, Xavier init; \texttt{float32} & Fixed $m=0.38$, $V=10.0\,\text{V}$; Softplus: $\alpha > 10^{-6}$, $f_0 > 0.1\,\text{MHz}$, $Q > 0.5$, $G > 10^{-6}$, $A_{\text{bg}} \in \mathbb{R}$ & $\mathcal{L}_{\text{MSE}} + 10^{-4}\mathcal{L}_{Q\text{-reg}}$ ($Q \in [0.5, 100]$) & Adam, $\text{lr}=0.01$, $150$ epochs \\
+    \midrule
+    MDOF-PINN & MLP: $1 \to 64 \to 64 \to 10$ ($K=3$ modes), SiLU, $\mathcal{N}(0, 0.001^2)$ init; \texttt{float32} & $A_{\text{bg}} \in A_{\text{bg}}^{\text{init}} \pm 0.08$ ($\tanh$); $A_i \in [10^{-6}, 2.491\times 10^{-3}]$ ($\sigma$); $f_{0,i} \in f_{0,i}^{\text{init}} \pm 0.20\,\text{MHz}$ ($\tanh$); $Q_i \in [10, 45]$ ($\sigma$) & $\mathcal{L}_{\text{MSE}}$ on unscaled voltage amplitude & Adam, $\text{lr}=0.005$, CosineAnnealingLR ($\eta_{\min}=5\times 10^{-5}$), $350$ epochs \\
+    \midrule
+    PINN-Informed-Loss & MLP: $1 \to 64 \to 64 \to 16$ ($K=3$ modes), SiLU, $\mathcal{N}(0, 0.001^2)$ init; \texttt{float32} & Same $A_{\text{bg}}, A_i, f_{0,i}, Q_i$ bounds as MDOF-PINN; $m_{\text{ref}}=10^{-9}\,\text{kg}$, $m_{\text{rel},i} \in [0.5, 2.0]$ ($\sigma$), $k_i = m_i\omega_{0,i}^2$, $c_i = m_i\omega_{0,i}/Q_i$ & $\lambda_d\mathcal{L}_{\text{data}} + \lambda_p\mathcal{L}_{\text{physics}} + \lambda_s\mathcal{L}_{\text{smooth}}$; $(\lambda_d,\lambda_p,\lambda_s) = (1.0, 0.1, 0.01)$ & Adam, $\text{lr}=0.005$, CosineAnnealingLR ($\eta_{\min}=5\times 10^{-5}$), $350$ epochs \\
+    \midrule
+    RF-MDOF-PINN (Hybrid) & Stage~1: MDOF-PINN ($K=3$); Stage~2: RF residual corrector & Stage~1: MDOF-PINN bounds; Stage~2: unconstrained residual $r(f, N) \in \mathbb{R}$ & Stage~1: $\mathcal{L}_{\text{MSE}}$; Stage~2: RF MSE on training residuals & Stage~1: Adam ($350$ ep., $\text{lr}=0.005$); Stage~2: RF (\texttt{n\_est}=100 Pointwise, 200 Vector, seed 42) \\
+    \midrule
+    Direct MDOF Fit (In-Sample) & Per-device analytical modal sum ($K=3$); \texttt{float64} & $m_i=0.38$, $V=10.0\,\text{V}$; Softplus: $\alpha_i > 10^{-12}$, $f_{0,i} > 10^{-6}$, $Q_i > 0.1$, $A_{\text{bg}} \in \mathbb{R}$ & Normalized MSE $+ 10^{-3}\mathcal{L}_{Q\text{-reg}}$ ($Q_i \in [0.1, 500]$) & Adam ($\text{lr}=0.01$; $0.1\times\text{lr}$ for $A_{\text{bg}}$) + CosineAnnealingLR, $3{,}000$ epochs \\
+    \midrule
+    Direct BVD Fit (In-Sample) & Per-device 3-branch BVD + $C_0$; \texttt{float64} & Softplus: $C_0 > 10^{-18}$, $A_{\text{bg}} > 0$, $f_{0,i} > 10^{-6}$, $Q_i > 0.1$, $L_{m,i} > 10^{-18}$ & Variance-normalized MSE & Adam ($\text{lr}=0.01$ for $f_0$, $0.5\times\text{lr}$ for $Q, L_m$, $0.1\times\text{lr}$ for $C_0, A_{\text{bg}}$) + CosineAnnealingLR, $2{,}500$ epochs \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Hybrid Model Metric Comparison (Supplementary Figure~S1 / Fig.~10)}
+\label{sec:fig10}
+% ==============================================================================
+
+To complement the main manuscript's spectral comparisons (Figs.~7--9), Figure~\ref{fig:fig10} (referred to as Fig.~10 in the repository package) directly contrasts the Pointwise RF baseline, the standalone MDOF-PINN physics backbone, and the hybrid RF-MDOF-PINN ensemble across three representative held-out targets:
+\begin{enumerate}
+  \item \textbf{Within-Regime 2 ($N=11$, trained on $N=\{3,\dots,10\}$):} RF achieves the lowest error ($\text{Full MAE} = 0.403\,\text{mV}$, $R^2 = 0.9939$), while RF-MDOF-PINN ($\text{Full MAE} = 1.463\,\text{mV}$, $R^2 = 0.9242$) substantially improves upon standalone MDOF-PINN ($3.583\,\text{mV}$, $R^2 = 0.4469$).
+  \item \textbf{Cross-Regime Boundary ($N=12$, trained on $N=\{3,\dots,11\}$):} Purely data-driven RF suffers negative variance explanation ($\text{Full } R^2 = -0.1661$, $\text{ROI } R^2 = -0.5072$, $\text{Full MAE} = 5.637\,\text{mV}$), whereas MDOF-PINN preserves positive generalization ($\text{Full MAE} = 2.145\,\text{mV}$, $R^2 = 0.7650$; $\text{ROI MAE} = 3.712\,\text{mV}$, $R^2 = 0.3268$). RF-MDOF-PINN remains positive in both regions ($\text{Full } R^2 = 0.3980$, $\text{ROI } R^2 = 0.2122$).
+  \item \textbf{Collective Saturation Regime ($N=16$, trained on $N=\{12,\dots,15\}$):} RF-MDOF-PINN achieves the highest precision across both regions ($\text{Full MAE} = 0.036\,\text{mV}$, $R^2 = 0.9999$; $\text{ROI MAE} = 0.148\,\text{mV}$, $R^2 = 0.9984$), outperforming both RF ($0.073\,\text{mV}$ Full, $0.314\,\text{mV}$ ROI) and MDOF-PINN ($1.332\,\text{mV}$ Full, $2.215\,\text{mV}$ ROI).
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{../generated_figure_10/Figure_10_Hybrid_model_metrics.pdf}
+  \caption{Supplementary Figure~S1 (Manuscript Fig.~10): Quantitative comparison of Pointwise RF, MDOF-PINN, and hybrid RF-MDOF-PINN across held-out target configurations $N=11$ (within Regime~2), $N=12$ (cross-regime transition from Regime~2 to Regime~3), and $N=16$ (within Regime~3 saturation). Panels show (a)~full-spectrum MAE (0.1--2.5~MHz), (b)~FWHM ROI MAE, (c)~full-spectrum $R^2$, and (d)~FWHM ROI $R^2$. Exact source values are listed in Table~\ref{tab:fig10_data}.}
+  \label{fig:fig10}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Verified source metrics for Supplementary Figure~S1 (Fig.~10) from \texttt{generated\_figure\_10/\allowbreak Figure\_10\_source\_data.csv} (Pointwise formulation, 1,000 full-spectrum frequency bins).}
+  \label{tab:fig10_data}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}clccccc@{}}
+    \toprule
+    \textbf{Target $N$} & \textbf{Training $N$} & \textbf{ROI Band (MHz) / Bins} & \textbf{Model} & \textbf{Full MAE (mV)} & \textbf{ROI MAE (mV)} & \textbf{Full $R^2$ / ROI $R^2$} \\
+    \midrule
+    \multirow{3}{*}{11} & \multirow{3}{*}{3--10} & \multirow{3}{*}{0.42355--0.51223 (60)} & RF & 0.403 & 0.660 & 0.9939 / 0.9787 \\
+     & & & MDOF-PINN & 3.583 & 1.696 & 0.4469 / 0.8298 \\
+     & & & RF-MDOF-PINN & 1.463 & 1.157 & 0.9242 / 0.9295 \\
+    \midrule
+    \multirow{3}{*}{12} & \multirow{3}{*}{3--11} & \multirow{3}{*}{0.41947--0.50567 (59)} & RF & 5.637 & 5.683 & $-$0.1661 / $-$0.5072 \\
+     & & & MDOF-PINN & 2.145 & 3.712 & 0.7650 / 0.3268 \\
+     & & & RF-MDOF-PINN & 4.003 & 4.072 & 0.3980 / 0.2122 \\
+    \midrule
+    \multirow{3}{*}{16} & \multirow{3}{*}{12--15} & \multirow{3}{*}{0.42355--0.50894 (58)} & RF & 0.073 & 0.314 & 0.9995 / 0.9943 \\
+     & & & MDOF-PINN & 1.332 & 2.215 & 0.9162 / 0.7278 \\
+     & & & RF-MDOF-PINN & 0.036 & 0.148 & 0.9999 / 0.9984 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+% ==============================================================================
+\section{Additional Regime-Aware Benchmarks and Physical Parameter Trajectories}
+\label{sec:extra_results}
+% ==============================================================================
+
+\subsection{Complete 7-Model Regime-Aware Benchmark at Key Milestones}
+Table~\ref{tab:regime_milestones} extends Table~\ref{tab:fig10_data} to all seven evaluated models (RF, GB, MLP, Single-Mode PINN, MDOF-PINN, PINN-Informed-Loss, and RF-MDOF-PINN) under the Pointwise formulation across five milestone targets ($N \in \{2, 3, 11, 12, 16\}$) from \texttt{supplementary/explorer/regime/regime\_metrics.csv}.
+
+\begin{table}[H]
+  \centering
+  \caption{Pointwise regime-aware benchmark metrics across all seven models at key evaluation milestones. Values are computed over 1,000 full-spectrum samples and configuration-specific FWHM ROI samples.}
+  \label{tab:regime_milestones}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}cclcccc@{}}
+    \toprule
+    \textbf{Target $N$} & \textbf{Step Type} & \textbf{Model} & \textbf{Full MAE (mV)} & \textbf{ROI MAE (mV)} & \textbf{Full $R^2$} & \textbf{ROI $R^2$} \\
+    \midrule
+    \multirow{7}{*}{2 (Train: 1)} & \multirow{7}{*}{Within (R1)} & RF & 462.313 & 463.352 & $-$11527.68 & $-$19423.39 \\
+     & & GB & 462.314 & 463.346 & $-$11527.73 & $-$19422.97 \\
+     & & MLP & 462.271 & 463.811 & $-$11525.12 & $-$19460.95 \\
+     & & Single-Mode PINN & 398.022 & 400.145 & $-$8544.00 & $-$14484.61 \\
+     & & MDOF-PINN & 461.569 & 463.714 & $-$11490.51 & $-$19452.99 \\
+     & & PINN-Informed-Loss & 462.283 & 464.415 & $-$11526.07 & $-$19511.82 \\
+     & & RF-MDOF-PINN & 461.582 & 462.620 & $-$11491.25 & $-$19362.08 \\
+    \midrule
+    \multirow{7}{*}{3 (Train: 1--2)} & \multirow{7}{*}{Cross (R1$\to$R2)} & RF & 96.258 & 104.443 & $-$322.12 & $-$478.27 \\
+     & & GB & 96.278 & 105.011 & $-$322.27 & $-$483.52 \\
+     & & MLP & 196.535 & 178.791 & $-$1346.23 & $-$1402.72 \\
+     & & Single-Mode PINN & 355.604 & 338.749 & $-$4404.57 & $-$5035.37 \\
+     & & MDOF-PINN & 268.403 & 288.937 & $-$2519.21 & $-$3663.40 \\
+     & & PINN-Informed-Loss & 273.381 & 278.738 & $-$2604.78 & $-$3417.60 \\
+     & & RF-MDOF-PINN & 96.129 & 104.561 & $-$326.28 & $-$479.34 \\
+    \midrule
+    \multirow{7}{*}{11 (Train: 3--10)} & \multirow{7}{*}{Within (R2)} & RF & 0.403 & 0.660 & 0.9939 & 0.9787 \\
+     & & GB & 0.438 & 0.903 & 0.9893 & 0.9463 \\
+     & & MLP & 0.620 & 0.961 & 0.9774 & 0.9532 \\
+     & & Single-Mode PINN & 11.961 & 8.861 & $-$5.8817 & $-$3.2439 \\
+     & & MDOF-PINN & 3.583 & 1.696 & 0.4469 & 0.8298 \\
+     & & PINN-Informed-Loss & 3.168 & 1.800 & 0.5365 & 0.7468 \\
+     & & RF-MDOF-PINN & 1.463 & 1.157 & 0.9242 & 0.9295 \\
+    \midrule
+    \multirow{7}{*}{12 (Train: 3--11)} & \multirow{7}{*}{Cross (R2$\to$R3)} & RF & 5.637 & 5.683 & $-$0.1661 & $-$0.5072 \\
+     & & GB & 5.673 & 5.977 & $-$0.1842 & $-$0.6992 \\
+     & & MLP & 4.669 & 3.975 & 0.1798 & 0.2341 \\
+     & & Single-Mode PINN & 8.041 & 21.659 & $-$3.0016 & $-$20.7818 \\
+     & & MDOF-PINN & 2.145 & 3.712 & 0.7650 & 0.3268 \\
+     & & PINN-Informed-Loss & 2.363 & 3.665 & 0.7177 & 0.1747 \\
+     & & RF-MDOF-PINN & 4.003 & 4.072 & 0.3980 & 0.2122 \\
+    \midrule
+    \multirow{7}{*}{16 (Train: 12--15)} & \multirow{7}{*}{Within (R3)} & RF & 0.073 & 0.314 & 0.9995 & 0.9943 \\
+     & & GB & 0.086 & 0.364 & 0.9993 & 0.9925 \\
+     & & MLP & 3.324 & 3.508 & 0.4009 & 0.1621 \\
+     & & Single-Mode PINN & 66.025 & 49.515 & $-$155.48 & $-$107.69 \\
+     & & MDOF-PINN & 1.332 & 2.215 & 0.9162 & 0.7278 \\
+     & & PINN-Informed-Loss & 1.347 & 2.350 & 0.9143 & 0.6789 \\
+     & & RF-MDOF-PINN & 0.036 & 0.148 & 0.9999 & 0.9984 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Neural-Learned and Direct-Fit Physical Parameter Trajectories}
+Figures~\ref{fig:mdof_pinn_traj}--\ref{fig:direct_traj} illustrate the evolution of extracted physical parameters across array sizes $N=1\text{--}16$. Table~\ref{tab:direct_mdof} reports representative in-sample MDOF parameters from \texttt{results/\allowbreak direct\_fits/\allowbreak mdof\_parameters\_comparison.csv}, showing the clear transition from Regime~1 ($N=1,2$: $f_{0,1} = 0.670, 0.527\,\text{MHz}$, $A_{\text{bg}} = 0.653, 1.144\,\text{V}$) to Regime~2 ($N=3\text{--}11$: $f_{0,1} \approx 0.473\text{--}0.478\,\text{MHz}$, $A_{\text{bg}} \approx 1.255\text{--}1.269\,\text{V}$) and Regime~3 ($N=12\text{--}16$: $f_{0,1} \approx 0.471\text{--}0.474\,\text{MHz}$, $A_{\text{bg}} \approx 1.276\,\text{V}$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/model_parameters/mdof_pinn_parameter_trajectories.png}
+  \caption{MDOF-PINN predicted baseline offset $A_{\text{bg}}$, modal resonant frequencies $f_{0,i}$, quality factors $Q_i$, and modal amplitudes $A_i$ across PMUT array sizes $N=1\text{--}16$.}
+  \label{fig:mdof_pinn_traj}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../figures/model_parameters/pinn_informed_loss_parameter_trajectories.png}
+  \caption{PINN-Informed-Loss predicted physical parameters ($A_{\text{bg}}$, $f_{0,i}$, $Q_i$, effective modal mass $m_i$, and modal amplitude $A_i$) across $N=1\text{--}16$, demonstrating smooth cross-$N$ regularization.}
+  \label{fig:pil_traj}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.92\textwidth]{../figures/model_parameters/mdof_parameter_trajectories.png}
+    \caption{Direct MDOF mechanical superposition fit parameters across $N=1\text{--}16$.}
+  \end{subfigure}
+  \vspace{0.6em}
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.92\textwidth]{../figures/model_parameters/bvd_parameter_trajectories.png}
+    \caption{Direct 3-branch BVD equivalent-circuit fit parameters across $N=1\text{--}16$.}
+  \end{subfigure}
+  \caption{In-sample direct physical reference fits across array sizes $N=1\text{--}16$ using (a)~the MDOF mechanical model and (b)~the BVD equivalent-circuit model.}
+  \label{fig:direct_traj}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Representative in-sample Direct MDOF fit parameters (\texttt{results/direct\_fits/mdof\_parameters\_comparison.csv}, $m_i = 0.38$, $V=10.0\,\text{V}$) at regime boundary and saturation array sizes.}
+  \label{tab:direct_mdof}
+  \small
+  \begin{tabular}{@{}cccccccccc@{}}
+    \toprule
+    \textbf{$N$} & \textbf{$A_{\text{bg}}$ (V)} & \textbf{$S$ (V)} & \textbf{Loss$_{\text{norm}}$} & \textbf{$f_{0,1}$ (MHz)} & \textbf{$Q_1$} & \textbf{$f_{0,2}$ (MHz)} & \textbf{$Q_2$} & \textbf{$f_{0,3}$ (MHz)} & \textbf{$Q_3$} \\
+    \midrule
+    1  & 0.6532 & 0.1058 & 0.0640 & 0.6700 & 23.50 & 0.7919 & 11.79 & 0.9851 & 6.30 \\
+    2  & 1.1439 & 0.0377 & 0.0614 & 0.5270 & 23.45 & 0.6922 & 20.87 & 0.9508 & 4.21 \\
+    3  & 1.2550 & 0.0299 & 0.0141 & 0.4782 & 23.63 & 1.1764 & 23.70 & 1.7546 & 23.30 \\
+    11 & 1.2695 & 0.0301 & 0.0152 & 0.4747 & 23.62 & 1.2527 & 23.77 & 4.7967 & 25.78 \\
+    12 & 1.2759 & 0.0290 & 0.0138 & 0.4708 & 23.65 & 1.3038 & 23.81 & 4.0791 & 25.29 \\
+    16 & 1.2761 & 0.0294 & 0.0133 & 0.4740 & 23.65 & 1.3133 & 23.81 & 4.1171 & 25.46 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Dataset Structure, Preprocessing, and Code Availability}
+\label{sec:data_code}
+% ==============================================================================
+
+\subsection{Processed Dataset and Frequency Grid}
+The unified dataset \texttt{data/processed/pmuts\_all.csv} (16,000 rows) is exported by \texttt{scripts/00\_export\_data.py} from the \texttt{Averaged\_Transfer} sheets of \texttt{Frequency Response Data I.xlsx} and \texttt{Frequency Response Data II.xlsx} without resampling, interpolation, or smoothing. Each configuration $N \in \{1,\dots,16\}$ contains $M = 1{,}000$ frequency coordinates spanning approximately $0.1\text{--}2.5\,\text{MHz}$ on a near-geometric grid ($f_{i+1}/f_i \approx 1.0032273$), with adjacent-point spacing expanding from $0.322729\,\text{kHz}$ at $100\,\text{kHz}$ to $8.042281\,\text{kHz}$ at $2.5\,\text{MHz}$ (median $1.611050\,\text{kHz}$, arithmetic mean $2.402402\,\text{kHz}$). All reported MAE, RMSE, and $R^2$ metrics weight recorded frequency samples equally.
+
+\subsection{Pipeline Scripts and Reproducibility Workflow}
+The complete end-to-end pipeline is orchestrated via \texttt{scripts/run\_all.ps1} (Windows) or \texttt{scripts/run\_all.sh} (POSIX):
+\begin{enumerate}
+  \item \texttt{scripts/00\_export\_data.py}: Parses raw Excel workbooks and writes \texttt{data/processed/pmuts\_all.csv}.
+  \item \texttt{scripts/01\_train\_cache.py}: Executes all 7 models under both Vector and Pointwise formulations for Progressive ($[1\dots N-1] \to N$) and Regime-Aware splits, writing \texttt{results/\allowbreak predictions/\allowbreak progressive\_cache.csv} and \texttt{regime\_cache.csv}. Supports \texttt{--models} and \texttt{--pinn-only} flags.
+  \item \texttt{scripts/04\_metrics\_table.py}, \texttt{06\_progressive\_training.py}, \texttt{07\_regime\_aware\_training.py}, \texttt{08\_progressive\_images.py}: Compute full-spectrum and FWHM ROI metric tables, interactive HTML explorers (\texttt{supplementary/explorer/}), and static figures.
+  \item \texttt{PMUT\_Reviewed\_Paper\_Figures\_and\_Repository\_Update/\allowbreak repository\_files/\allowbreak scripts/\allowbreak plot\_paper\_figure\_10.py}: Verifies the 210 regime score rows (840 metrics) against \texttt{regime\_cache.csv} and regenerates Supplementary Figure~S1 (Fig.~10) and \texttt{Figure\_10\_source\_data.csv}.
+\end{enumerate}
+
+\begin{lstlisting}[caption={Reproducing the full pipeline and verifying Supplementary Figure~S1 (Fig.~10) from the repository root.}]
+# 1. Run full data preparation, model training cache, metrics, and figures (Windows)
+.\scripts\run_all.ps1
+
+# 2. Alternatively, run only PINN-family models or specific models
+python scripts/01_train_cache.py --models MDOF-PINN RF-MDOF-PINN
+
+# 3. Verify regime metrics and regenerate Supplementary Figure S1 (Figure 10)
+python PMUT_Reviewed_Paper_Figures_and_Repository_Update/repository_files/scripts/plot_paper_figure_10.py
+\end{lstlisting}
+
+\end{document}

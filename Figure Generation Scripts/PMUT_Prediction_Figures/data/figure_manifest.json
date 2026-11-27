@@ -1,0 +1,116 @@
+{
+  "source_file": "results/predictions/regime_cache.csv",
+  "data_sha256": "626fa33de764cede46a00f384c63c98dd80f5180f89a9a1677f343f49c23d7a8",
+  "prediction_processing": "None: no training, smoothing, scaling offsets, clipping or interpolation",
+  "full_spectrum_MHz": [
+    0.1,
+    2.5
+  ],
+  "resonance_display_zoom_MHz": [
+    0.38,
+    0.56
+  ],
+  "source_frequency_grid": "Approximately logarithmic, 1000 points; used unchanged",
+  "main_model_metrics": "Computed from saved rounded prediction arrays; MAE displayed in mV",
+  "baseline": "Copy the measured spectrum at the largest training N; evaluated on rounded exported arrays",
+  "figure5": {
+    "targets": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "models": [
+      "RF",
+      "GB",
+      "MLP",
+      "PINN",
+      "MDOF-PINN"
+    ],
+    "approaches": [
+      "Vector",
+      "Pointwise"
+    ],
+    "regions": [
+      "Full",
+      "ROI"
+    ]
+  },
+  "figure6": {
+    "targets": [
+      2,
+      3
+    ],
+    "models": [
+      "RF",
+      "MLP",
+      "PINN",
+      "MDOF-PINN"
+    ],
+    "approaches": [
+      "Vector",
+      "Pointwise"
+    ]
+  },
+  "figure7": {
+    "targets": [
+      5,
+      11
+    ],
+    "models": [
+      "RF",
+      "GB",
+      "MDOF-PINN"
+    ],
+    "approach": "Pointwise"
+  },
+  "figure8": {
+    "targets": [
+      12
+    ],
+    "curve_models": [
+      "RF",
+      "GB",
+      "MLP",
+      "MDOF-PINN"
+    ],
+    "metric_models": [
+      "RF",
+      "GB",
+      "MLP",
+      "PINN",
+      "MDOF-PINN"
+    ],
+    "approach": "Pointwise"
+  },
+  "figure9": {
+    "targets": [
+      13,
+      16
+    ],
+    "models": [
+      "RF",
+      "GB",
+      "MDOF-PINN",
+      "Last measured"
+    ],
+    "approach": "Pointwise"
+  },
+  "not_plotted_in_figures_5_to_9": [
+    "RF-MDOF-PINN hybrid",
+    "PINN-Informed-Loss",
+    "Separate cumulative-training sequence",
+    "Experimental repeat uncertainty bands"
+  ]
+}
