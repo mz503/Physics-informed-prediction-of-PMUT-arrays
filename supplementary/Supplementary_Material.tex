@@ -141,7 +141,7 @@ To complement the main manuscript's spectral comparisons (Figs.~7--9), Figure~\r
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{../generated_figure_10/Figure_10_Hybrid_model_metrics.pdf}
+  \includegraphics[width=\textwidth]{supp_figures/Figure_10_Hybrid_model_metrics.pdf}
   \caption{Supplementary Figure~S1 (Manuscript Fig.~10): Quantitative comparison of Pointwise RF, MDOF-PINN, and hybrid RF-MDOF-PINN across held-out target configurations $N=11$ (within Regime~2), $N=12$ (cross-regime transition from Regime~2 to Regime~3), and $N=16$ (within Regime~3 saturation). Panels show (a)~full-spectrum MAE (0.1--2.5~MHz), (b)~FWHM ROI MAE, (c)~full-spectrum $R^2$, and (d)~FWHM ROI $R^2$. Exact source values are listed in Table~\ref{tab:fig10_data}.}
   \label{fig:fig10}
 \end{figure}
@@ -241,14 +241,14 @@ Figures~\ref{fig:mdof_pinn_traj}--\ref{fig:direct_traj} illustrate the evolution
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{../figures/model_parameters/mdof_pinn_parameter_trajectories.png}
+  \includegraphics[width=0.95\textwidth]{supp_figures/mdof_pinn_parameter_trajectories.png}
   \caption{MDOF-PINN predicted baseline offset $A_{\text{bg}}$, modal resonant frequencies $f_{0,i}$, quality factors $Q_i$, and modal amplitudes $A_i$ across PMUT array sizes $N=1\text{--}16$.}
   \label{fig:mdof_pinn_traj}
 \end{figure}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.95\textwidth]{../figures/model_parameters/pinn_informed_loss_parameter_trajectories.png}
+  \includegraphics[width=0.95\textwidth]{supp_figures/pinn_informed_loss_parameter_trajectories.png}
   \caption{PINN-Informed-Loss predicted physical parameters ($A_{\text{bg}}$, $f_{0,i}$, $Q_i$, effective modal mass $m_i$, and modal amplitude $A_i$) across $N=1\text{--}16$, demonstrating smooth cross-$N$ regularization.}
   \label{fig:pil_traj}
 \end{figure}
@@ -257,13 +257,13 @@ Figures~\ref{fig:mdof_pinn_traj}--\ref{fig:direct_traj} illustrate the evolution
   \centering
   \begin{subfigure}[b]{\textwidth}
     \centering
-    \includegraphics[width=0.92\textwidth]{../figures/model_parameters/mdof_parameter_trajectories.png}
+    \includegraphics[width=0.92\textwidth]{supp_figures/mdof_parameter_trajectories.png}
     \caption{Direct MDOF mechanical superposition fit parameters across $N=1\text{--}16$.}
   \end{subfigure}
   \vspace{0.6em}
   \begin{subfigure}[b]{\textwidth}
     \centering
-    \includegraphics[width=0.92\textwidth]{../figures/model_parameters/bvd_parameter_trajectories.png}
+    \includegraphics[width=0.92\textwidth]{supp_figures/bvd_parameter_trajectories.png}
     \caption{Direct 3-branch BVD equivalent-circuit fit parameters across $N=1\text{--}16$.}
   \end{subfigure}
   \caption{In-sample direct physical reference fits across array sizes $N=1\text{--}16$ using (a)~the MDOF mechanical model and (b)~the BVD equivalent-circuit model.}
