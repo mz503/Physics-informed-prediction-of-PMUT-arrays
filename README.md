@@ -1,8 +1,9 @@
 # Physics-Informed Predictive Modelling of PMUT Arrays
 
-This project processes frequency-response measurements for PMUT arrays and evaluates seven implemented models using progressive and regime-aware training:
-Random Forest (RF), Gradient Boosting (GB), MLP, PINN, MDOF-PINN,
-PINN-Informed-Loss, and RF-MDOF-PINN.
+Data, modelling and analysis code, exported predictions, evaluation metrics, and figure-generation scripts for
+*Physics-Informed Prediction of Frequency Responses in a Dual-Electrode PMUT Array*, submitted to MDPI Sensors (Special issue - Integrated Devices, Circuits and Systems for Sensor Applications).
+
+This project processes frequency-response measurements for PMUT arrays and evaluates seven implemented models using progressive and regime-aware training using Random Forest (RF), Gradient Boosting (GB), MLP, PINN, MDOF-PINN, PINN-Informed-Loss, and RF-MDOF-PINN.
 
 ## Current project contents
 
